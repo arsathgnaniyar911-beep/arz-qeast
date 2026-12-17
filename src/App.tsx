@@ -194,7 +194,7 @@ export default function App() {
   );
 
   return (
-    <div className="relative w-full h-full overflow-hidden bg-black select-none font-sans">
+    <div className="fixed inset-0 bg-black select-none font-sans">
       {/* Live Camera Feed Background */}
       <video ref={camRef} id="cam" playsInline muted autoPlay />
       <canvas ref={handsRef} id="hands" />
@@ -207,132 +207,133 @@ export default function App() {
         />
       )}
 
-      {/* Step 4: Individual Floating App Windows (Rendered only when open & not minimized) */}
+      {/* Composited Spatial HUD Layer (strictly above live <video id="cam">) */}
       {stage !== 'welcome' && (
-        <div className="fixed inset-0 z-20 pointer-events-none">
-          <BrowserWindow
-            isOpen={windows.browser.isOpen}
-            isMinimized={windows.browser.isMinimized}
-            isMaximized={windows.browser.isMaximized}
-            zIndex={windows.browser.zIndex}
-            geometry={windows.browser.geometry}
-            parallax={parallax}
-            onFocus={() => focusWindow('browser')}
-            onGeometryChange={(g) => updateGeometry('browser', g)}
-            onMinimize={() => minimizeWindow('browser')}
-            onToggleMaximize={() => toggleMaximize('browser')}
-            onClose={() => closeWindow('browser')}
-          />
-
-          <YouTubeWindow
-            isOpen={windows.youtube.isOpen}
-            isMinimized={windows.youtube.isMinimized}
-            isMaximized={windows.youtube.isMaximized}
-            zIndex={windows.youtube.zIndex}
-            geometry={windows.youtube.geometry}
-            parallax={parallax}
-            onFocus={() => focusWindow('youtube')}
-            onGeometryChange={(g) => updateGeometry('youtube', g)}
-            onMinimize={() => minimizeWindow('youtube')}
-            onToggleMaximize={() => toggleMaximize('youtube')}
-            onClose={() => closeWindow('youtube')}
-          />
-        </div>
-      )}
-
-      {/* Step 3: Floating App Launcher (Browser & YouTube only) */}
-      {stage !== 'welcome' && launcherOpen && (
-        <>
-          <div
-            aria-hidden="true"
-            className="fixed inset-0 z-30"
-            onClick={() => setLauncherOpen(false)}
-          />
-          <div
-            role="dialog"
-            aria-label="App Launcher"
-            className={`fixed left-1/2 -translate-x-1/2 z-40 rounded-[30px] bg-[#101521]/82 backdrop-blur-3xl border border-white/22 p-4 shadow-[0_28px_80px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,255,255,0.22)] animate-[launcherIn_0.22s_cubic-bezier(0.16,1,0.3,1)] ${
-              anyWindowVisible
-                ? 'bottom-[calc(max(20px,env(safe-area-inset-bottom))+78px)]'
-                : 'bottom-[calc(28%+78px)]'
-            }`}
-          >
-            <div className="flex items-center gap-4">
-              <button
-                type="button"
-                data-act="launch-browser"
-                onClick={() => openApp('browser')}
-                className="group flex flex-col items-center gap-2.5 w-28 py-4 px-3 rounded-[22px] bg-white/[0.08] hover:bg-white/[0.16] border border-white/15 hover:border-[#6ee7ff]/65 transition-all duration-200 cursor-pointer"
-              >
-                <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-lg shadow-blue-500/25 group-hover:scale-105 transition-transform">
-                  <Globe className="w-6 h-6 text-white" />
-                </span>
-                <span className="text-sm font-medium text-white">Browser</span>
-              </button>
-
-              <button
-                type="button"
-                data-act="launch-youtube"
-                onClick={() => openApp('youtube')}
-                className="group flex flex-col items-center gap-2.5 w-28 py-4 px-3 rounded-[22px] bg-white/[0.08] hover:bg-white/[0.16] border border-white/15 hover:border-[#6ee7ff]/65 transition-all duration-200 cursor-pointer"
-              >
-                <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-red-600 flex items-center justify-center shadow-lg shadow-red-500/25 group-hover:scale-105 transition-transform">
-                  <Play className="w-6 h-6 text-white fill-white" />
-                </span>
-                <span className="text-sm font-medium text-white">YouTube</span>
-              </button>
-            </div>
-          </div>
-        </>
-      )}
-
-      {/* Step 2: Single Floating Document Icon (centered slightly below eye level when room is empty) */}
-      {stage !== 'welcome' && (
-        <div
-          data-ui="doc-icon"
-          className={`fixed left-1/2 -translate-x-1/2 z-40 flex items-center gap-2.5 transition-[bottom] duration-300 ease-out ${
-            anyWindowVisible
-              ? 'bottom-[max(20px,env(safe-area-inset-bottom))]'
-              : 'bottom-[28%]'
-          }`}
-        >
-          <button
-            type="button"
-            data-act="toggle-launcher"
-            aria-label="Open App Launcher"
-            aria-expanded={launcherOpen}
-            onClick={() => setLauncherOpen((prev) => !prev)}
-            className={`group w-16 h-16 rounded-[22px] flex items-center justify-center backdrop-blur-2xl border transition-all duration-200 cursor-pointer ${
-              launcherOpen
-                ? 'bg-[#101521]/88 border-[#6ee7ff]/80 scale-95 shadow-[0_0_32px_rgba(110,231,255,0.35)]'
-                : 'bg-[#101521]/72 hover:bg-[#161d2e]/85 border-white/25 hover:scale-105 shadow-[0_18px_46px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.28)]'
-            }`}
-          >
-            <FileText
-              className={`w-7 h-7 transition-transform duration-200 ${
-                launcherOpen ? 'text-[#6ee7ff]' : 'text-white group-hover:scale-105'
-              }`}
-              strokeWidth={1.75}
+        <div className="spatial-hud">
+          {/* Individual Floating App Windows (Rendered only when open & not minimized) */}
+          <div className="fixed inset-0 z-20 pointer-events-none">
+            <BrowserWindow
+              isOpen={windows.browser.isOpen}
+              isMinimized={windows.browser.isMinimized}
+              isMaximized={windows.browser.isMaximized}
+              zIndex={windows.browser.zIndex}
+              geometry={windows.browser.geometry}
+              parallax={parallax}
+              onFocus={() => focusWindow('browser')}
+              onGeometryChange={(g) => updateGeometry('browser', g)}
+              onMinimize={() => minimizeWindow('browser')}
+              onToggleMaximize={() => toggleMaximize('browser')}
+              onClose={() => closeWindow('browser')}
             />
-          </button>
 
-          {/* Minimized window restore chips appear ONLY after user minimizes an open window */}
-          {minimizedApps.map((app) => (
+            <YouTubeWindow
+              isOpen={windows.youtube.isOpen}
+              isMinimized={windows.youtube.isMinimized}
+              isMaximized={windows.youtube.isMaximized}
+              zIndex={windows.youtube.zIndex}
+              geometry={windows.youtube.geometry}
+              parallax={parallax}
+              onFocus={() => focusWindow('youtube')}
+              onGeometryChange={(g) => updateGeometry('youtube', g)}
+              onMinimize={() => minimizeWindow('youtube')}
+              onToggleMaximize={() => toggleMaximize('youtube')}
+              onClose={() => closeWindow('youtube')}
+            />
+          </div>
+
+          {/* Floating App Launcher (Browser & YouTube only) */}
+          {launcherOpen && (
+            <>
+              <div
+                aria-hidden="true"
+                className="fixed inset-0 z-30 pointer-events-auto"
+                onClick={() => setLauncherOpen(false)}
+              />
+              <div
+                role="dialog"
+                aria-label="App Launcher"
+                className={`launcher-dock ${
+                  anyWindowVisible
+                    ? 'bottom-[calc(max(20px,env(safe-area-inset-bottom))+78px)]'
+                    : 'bottom-[calc(28%+78px)]'
+                }`}
+              >
+                <div className="launcher-card rounded-[30px] p-4">
+                  <div className="flex items-center gap-4">
+                    <button
+                      type="button"
+                      data-act="launch-browser"
+                      onClick={() => openApp('browser')}
+                      className="group flex flex-col items-center gap-2.5 w-28 py-4 px-3 rounded-[22px] bg-white/[0.08] hover:bg-white/[0.16] border border-white/15 hover:border-[#6ee7ff]/65 transition-all duration-200 cursor-pointer"
+                    >
+                      <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-lg shadow-blue-500/25 group-hover:scale-105 transition-transform">
+                        <Globe className="w-6 h-6 text-white" />
+                      </span>
+                      <span className="text-sm font-medium text-white">Browser</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      data-act="launch-youtube"
+                      onClick={() => openApp('youtube')}
+                      className="group flex flex-col items-center gap-2.5 w-28 py-4 px-3 rounded-[22px] bg-white/[0.08] hover:bg-white/[0.16] border border-white/15 hover:border-[#6ee7ff]/65 transition-all duration-200 cursor-pointer"
+                    >
+                      <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-red-600 flex items-center justify-center shadow-lg shadow-red-500/25 group-hover:scale-105 transition-transform">
+                        <Play className="w-6 h-6 text-white fill-white" />
+                      </span>
+                      <span className="text-sm font-medium text-white">YouTube</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Single Floating Document Icon (centered slightly below eye level when room is empty) */}
+          <div
+            data-ui="doc-icon"
+            className={`doc-dock flex items-center gap-2.5 ${
+              anyWindowVisible
+                ? 'bottom-[max(20px,env(safe-area-inset-bottom))]'
+                : 'bottom-[28%]'
+            }`}
+          >
             <button
-              key={app}
               type="button"
-              onClick={() => openApp(app)}
-              aria-label={`Restore ${app === 'browser' ? 'Browser' : 'YouTube'}`}
-              className="h-11 px-4 rounded-full bg-[#101521]/82 hover:bg-[#1a2234]/92 backdrop-blur-2xl border border-white/20 text-xs font-medium text-white inline-flex items-center gap-2 shadow-[0_12px_32px_rgba(0,0,0,0.45)] transition-all cursor-pointer"
+              data-act="toggle-launcher"
+              aria-label="Open App Launcher"
+              aria-expanded={launcherOpen}
+              onClick={() => setLauncherOpen((prev) => !prev)}
+              className={`group doc-icon-btn w-16 h-16 rounded-[22px] flex items-center justify-center transition-all duration-200 cursor-pointer ${
+                launcherOpen ? 'is-open' : ''
+              }`}
             >
-              {app === 'browser' ? (
-                <Globe className="w-3.5 h-3.5 text-sky-300" />
-              ) : (
-                <Play className="w-3.5 h-3.5 text-rose-400 fill-rose-400" />
-              )}
-              <span>{app === 'browser' ? 'Browser' : 'YouTube'}</span>
+              <FileText
+                className={`w-7 h-7 transition-transform duration-200 ${
+                  launcherOpen ? 'text-[#6ee7ff]' : 'text-white group-hover:scale-105'
+                }`}
+                strokeWidth={1.75}
+              />
             </button>
-          ))}
+
+            {/* Minimized window restore chips appear ONLY after user minimizes an open window */}
+            {minimizedApps.map((app) => (
+              <button
+                key={app}
+                type="button"
+                onClick={() => openApp(app)}
+                aria-label={`Restore ${app === 'browser' ? 'Browser' : 'YouTube'}`}
+                className="h-11 px-4 rounded-full bg-[#101521]/82 hover:bg-[#1a2234]/92 backdrop-blur-2xl border border-white/20 text-xs font-medium text-white inline-flex items-center gap-2 shadow-[0_12px_32px_rgba(0,0,0,0.45)] transition-all cursor-pointer"
+              >
+                {app === 'browser' ? (
+                  <Globe className="w-3.5 h-3.5 text-sky-300" />
+                ) : (
+                  <Play className="w-3.5 h-3.5 text-rose-400 fill-rose-400" />
+                )}
+                <span>{app === 'browser' ? 'Browser' : 'YouTube'}</span>
+              </button>
+            ))}
+          </div>
         </div>
       )}
 

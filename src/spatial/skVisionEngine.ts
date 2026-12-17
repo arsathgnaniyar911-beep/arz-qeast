@@ -112,17 +112,6 @@ export class SKVisionEngine {
     }
 
     try {
-      const DOE = window.DeviceOrientationEvent as unknown as {
-        requestPermission?: () => Promise<'granted' | 'denied'>;
-      };
-      if (DOE && typeof DOE.requestPermission === 'function') {
-        await DOE.requestPermission();
-      }
-    } catch {
-      // Orientation permission is optional; camera passthrough still works
-    }
-
-    try {
       onStatus?.('Requesting camera permission…');
       try {
         this.stream = await navigator.mediaDevices.getUserMedia({
@@ -146,9 +135,12 @@ export class SKVisionEngine {
 
       this.cam.srcObject = this.stream;
       try {
-        await this.cam.play();
+        await Promise.race([
+          this.cam.play(),
+          new Promise<void>((resolve) => window.setTimeout(resolve, 400)),
+        ]);
       } catch (playErr: any) {
-        if (playErr?.name !== 'AbortError') {
+        if (playErr?.name !== 'AbortError' && playErr?.name !== 'NotAllowedError') {
           throw playErr;
         }
       }
@@ -178,6 +170,18 @@ export class SKVisionEngine {
         ok: false,
         error: 'Could not start camera feed. Check permissions and try again.',
       };
+    }
+
+    // Request optional motion parallax permission without blocking camera startup
+    try {
+      const DOE = window.DeviceOrientationEvent as unknown as {
+        requestPermission?: () => Promise<'granted' | 'denied'>;
+      };
+      if (DOE && typeof DOE.requestPermission === 'function') {
+        void DOE.requestPermission().catch(() => {});
+      }
+    } catch {
+      // Orientation permission is optional; camera passthrough still works
     }
 
     this.started = true;

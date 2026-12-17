@@ -33,11 +33,79 @@ body,
 #cam {
   object-fit: cover;
   z-index: 0;
+  pointer-events: none;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
 }
 
 #hands {
   pointer-events: none;
   z-index: 45;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+}
+
+.spatial-hud {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  isolation: isolate;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+}
+
+.doc-dock {
+  position: fixed;
+  left: 50%;
+  z-index: 40;
+  pointer-events: auto;
+  transform: translate3d(-50%, 0, 0);
+  -webkit-transform: translate3d(-50%, 0, 0);
+  will-change: bottom, transform;
+  transition: bottom 300ms ease-out;
+}
+
+.doc-icon-btn {
+  background: rgba(16, 21, 33, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+}
+
+.doc-icon-btn:hover {
+  background: rgba(22, 29, 46, 0.9);
+  transform: translateZ(0) scale(1.05);
+  -webkit-transform: translateZ(0) scale(1.05);
+}
+
+.doc-icon-btn.is-open {
+  background: rgba(16, 21, 33, 0.92);
+  border-color: rgba(110, 231, 255, 0.85);
+  box-shadow: 0 0 32px rgba(110, 231, 255, 0.35);
+  transform: translateZ(0) scale(0.95);
+  -webkit-transform: translateZ(0) scale(0.95);
+}
+
+.launcher-dock {
+  position: fixed;
+  left: 50%;
+  z-index: 40;
+  pointer-events: auto;
+  transform: translate3d(-50%, 0, 0);
+  -webkit-transform: translate3d(-50%, 0, 0);
+}
+
+.launcher-card {
+  background: rgba(16, 21, 33, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  -webkit-backdrop-filter: blur(28px);
+  backdrop-filter: blur(28px);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  animation: launcherIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 button.hover {
