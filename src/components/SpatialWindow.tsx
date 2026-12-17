@@ -157,7 +157,7 @@ export function SpatialWindow({
       aria-label={`${title} window`}
       onPointerDown={() => onFocus()}
       style={frameStyle}
-      className={`fixed flex flex-col overflow-hidden rounded-[26px] bg-[#0e131e]/82 backdrop-blur-3xl border border-white/18 shadow-[0_28px_80px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,255,255,0.2)] ${
+      className={`pointer-events-auto fixed flex flex-col overflow-hidden rounded-[26px] bg-[#0e131e]/82 backdrop-blur-3xl border border-white/18 shadow-[0_28px_80px_rgba(0,0,0,0.62),inset_0_1px_0_rgba(255,255,255,0.2)] ${
         interacting
           ? 'transition-none ring-1 ring-[#6ee7ff]/50'
           : 'transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]'

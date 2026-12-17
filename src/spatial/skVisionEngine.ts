@@ -77,17 +77,27 @@ export class SKVisionEngine {
   };
 
   private onOrientation = (e: DeviceOrientationEvent) => {
-    if (e.beta == null || e.gamma == null) return;
+    if (
+      e.beta == null ||
+      e.gamma == null ||
+      !Number.isFinite(e.beta) ||
+      !Number.isFinite(e.gamma)
+    ) {
+      return;
+    }
     if (!this.baseOri) {
       this.baseOri = { beta: e.beta, gamma: e.gamma };
       return;
     }
     const dx = Math.max(-18, Math.min(18, e.gamma - this.baseOri.gamma));
     const dy = Math.max(-18, Math.min(18, e.beta - this.baseOri.beta));
-    // Smooth subtle spatial parallax (+/- 12px max)
-    this.parX += (-dx * 0.65 - this.parX) * 0.12;
-    this.parY += (-dy * 0.65 - this.parY) * 0.12;
-    this.cb.onParallax?.(this.parX, this.parY);
+    const nextX = this.parX + (-dx * 0.65 - this.parX) * 0.12;
+    const nextY = this.parY + (-dy * 0.65 - this.parY) * 0.12;
+    if (Math.abs(nextX - this.parX) > 0.25 || Math.abs(nextY - this.parY) > 0.25) {
+      this.parX = nextX;
+      this.parY = nextY;
+      this.cb.onParallax?.(this.parX, this.parY);
+    }
   };
 
   public async startSession(onStatus?: (msg: string) => void): Promise<StartResult> {
@@ -135,7 +145,13 @@ export class SKVisionEngine {
       }
 
       this.cam.srcObject = this.stream;
-      await this.cam.play();
+      try {
+        await this.cam.play();
+      } catch (playErr: any) {
+        if (playErr?.name !== 'AbortError') {
+          throw playErr;
+        }
+      }
     } catch (err: any) {
       const name = err?.name || '';
       if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
