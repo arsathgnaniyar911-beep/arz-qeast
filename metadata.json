@@ -1,0 +1,6 @@
+{
+  "name": "ARZ VISION",
+  "description": "ARZ VISION — Spatial mixed-reality workspace in the browser with live camera passthrough, hand tracking, floating browser, and YouTube.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
